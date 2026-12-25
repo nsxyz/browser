@@ -80,7 +80,7 @@ export function EditorSelectionControls({ active, canEditSelection, linearStep, 
 
   useEffect(() => {
     if (!active) return;
-    const canvas = gl.domElement;
+    const canvas = gl.domElement.parentElement ?? gl.domElement;
 
     const keyDown = (event: KeyboardEvent) => {
       if (event.key === 'Control' || event.key === 'Meta') rotationModifierKeyDown.current = true;

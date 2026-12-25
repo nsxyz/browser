@@ -10,7 +10,9 @@ export function ContentCard({ node, onSelect, selectionEnabled = true }: { node:
   if (!node.content?.kind) return null;
   return <group position={node.transform.position} rotation={node.transform.rotation} scale={node.transform.scale}>
     <mesh castShadow receiveShadow onClick={event => { event.stopPropagation(); if (shouldSelectFromClick(selectionEnabled, event)) onSelect?.(node.id); }}><boxGeometry args={[1, 1, CONTENT_CARD_DEPTH]}/><meshStandardMaterial color={node.content.kind === 'text' ? '#ece4cf' : '#dce8f5'} roughness={.86}/></mesh>
-    <Html wrapperClass="content-card-layer" transform position={[0, 0, CONTENT_CARD_DEPTH / 2 + .005]} distanceFactor={1} occlude><ContentCardBody content={node.content}/></Html>
+    {/* The 360px page spans 360 / 400 local units at distanceFactor 1.
+        Its depth-tested plane clears only visible pixels for the HTML behind the canvas. */}
+    <Html wrapperClass="content-card-layer" transform position={[0, 0, CONTENT_CARD_DEPTH / 2 + .005]} distanceFactor={1} occlude="blending" geometry={<planeGeometry args={[0.9, 0.9]} />}><ContentCardBody content={node.content}/></Html>
   </group>;
 }
 export function ContentCardBody({ content }: { content: NonNullable<SpatialNode['content']> }) {

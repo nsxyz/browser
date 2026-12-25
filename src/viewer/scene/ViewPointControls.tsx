@@ -29,7 +29,7 @@ export function ViewPointControls({ point, orbitTarget, onTraverse, onExit, look
     camera.position.set(...point.transform.position);
     camera.rotation.set(...point.transform.rotation, 'XYZ');
     invalidate();
-    const element = gl.domElement;
+    const element = gl.domElement.parentElement ?? gl.domElement;
     const oldTouchAction = element.style.touchAction;
     element.style.touchAction = 'none';
     const angles = new Euler().setFromQuaternion(camera.quaternion, 'YXZ');

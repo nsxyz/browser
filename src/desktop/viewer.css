@@ -20,3 +20,12 @@ fieldset.settings-content{border:0;margin:0;min-inline-size:0}fieldset:disabled 
 .toolbar-spacer { flex: 1; }
 .remote-toggle { flex-shrink: 0; background: transparent; color: #c4cfdd; }
 .remote-toggle[aria-expanded="true"] { background: #354154; }
+
+/* Keep the depth-composited canvas below the surrounding viewer controls.
+   Drei leaves inline canvas styles behind when the last card unmounts. */
+.scene-canvas { isolation: isolate; }
+.scene-canvas:not(:has(.content-card-layer)) canvas {
+  pointer-events: auto !important;
+  position: static !important;
+  z-index: auto !important;
+}

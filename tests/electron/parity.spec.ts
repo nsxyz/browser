@@ -392,3 +392,30 @@ test('cancelled quit, cancelled export and failed writes keep the draft until sa
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('a foreground box covers only the overlapping part of a web page', async () => {
+  const app = await electron.launch({ args: [path.resolve('tests/electron/electron-main.cjs')] });
+  try {
+    const page = await app.firstWindow();
+    await page.locator('.nsxyzdsl-editor textarea').fill([
+      '"Page/+0+2/+0+2/+0+1d":"content-kind: url; content-url: https://example.com/"',
+      '"Block/+11d+1/+0+2/+5d+1d":"color: red"',
+      '"Eye/+95c+1d/+95c+1d/+3+1d":"view-point: true"',
+    ].join('\n'));
+    await page.getByRole('button', { name: 'Close workspace and return to viewer mode' }).click();
+    await page.getByRole('button', { name: /Start tour/ }).click();
+    await expect(page.getByText('Web content', { exact: true })).toBeVisible();
+    // Sample the composited window, including both the HTML page and WebGL.
+    await expect.poll(() => app.evaluate(async ({ BrowserWindow }) => {
+      const image = await BrowserWindow.getAllWindows()[0].webContents.capturePage();
+      const { width, height } = image.getSize();
+      const pixels = image.toBitmap();
+      function sample(offset: number) {
+        const index = 4 * (Math.floor(height * 0.4) * width + Math.floor(width / 2 + offset * height));
+        return Array.from(pixels.subarray(index, index + 3));
+      }
+      const [b, g, r] = sample(0.2);
+      return { pageVisible: sample(-0.2).every(channel => channel > 180), redBox: r > g * 2 && r > b * 2 };
+    })).toEqual({ pageVisible: true, redBox: true });
+  } finally { await app.close(); }
+});
